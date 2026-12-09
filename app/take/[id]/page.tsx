@@ -28,5 +28,6 @@ export default async function GuestTakePage(props: { params: Promise<{ id: strin
     .maybeSingle()
   if (!def) notFound()
 
-  return <GuestAssessment definitionId={id} lang={lang} />
+  // key: remount on a new test so a finished result does not carry over.
+  return <GuestAssessment key={id} definitionId={id} lang={lang} />
 }

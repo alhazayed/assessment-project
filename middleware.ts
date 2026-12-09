@@ -153,6 +153,13 @@ export async function middleware(request: NextRequest) {
 
   supabaseResponse.headers.set('Content-Security-Policy', cspHeader)
 
+  // Keep *.vercel.app copies (the old vwelfare-platform.vercel.app alias and
+  // preview deployments) out of search results, so they don't compete with
+  // the canonical app.vwelfare.com.
+  if ((request.headers.get('host') ?? '').toLowerCase().split(':')[0].endsWith('.vercel.app')) {
+    supabaseResponse.headers.set('X-Robots-Tag', 'noindex, nofollow')
+  }
+
   return supabaseResponse
 }
 

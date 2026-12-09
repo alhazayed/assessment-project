@@ -4,13 +4,15 @@ import Link from 'next/link'
 import { Phone, ExternalLink } from 'lucide-react'
 import type { Lang } from '@/lib/i18n'
 import { t } from '@/lib/i18n'
-import { CRISIS_LINES, CRISIS_HELPLINE_URL } from '@/lib/crisis-resources'
+import { crisisLinesFor, CRISIS_HELPLINE_URL } from '@/lib/crisis-resources'
 
 interface CrisisResourcesProps {
   lang: Lang
   /** Compact layout for inline use in assessment results */
   compact?: boolean
   showEmergencyLink?: boolean
+  /** Country code (lib/countries.ts) to list that country's line first */
+  country?: string | null
 }
 
 /**
@@ -19,8 +21,9 @@ interface CrisisResourcesProps {
  * so use it wherever someone may be at risk right now (safety interrupt,
  * high-risk results, guest results) — it must never depend on saved data.
  */
-export default function CrisisResources({ lang, compact = false, showEmergencyLink = true }: CrisisResourcesProps) {
+export default function CrisisResources({ lang, compact = false, showEmergencyLink = true, country }: CrisisResourcesProps) {
   const isAr = lang === 'ar'
+  const { lines, hasLocal } = crisisLinesFor(country)
 
   return (
     <div className={compact ? 'mt-3' : 'mt-4'}>
@@ -35,7 +38,7 @@ export default function CrisisResources({ lang, compact = false, showEmergencyLi
         </>
       )}
       <div className="flex flex-wrap gap-2">
-        {CRISIS_LINES.map(line => (
+        {lines.map(line => (
           <a
             key={line.number}
             href={`tel:${line.tel ?? line.number.replace(/\D/g, '')}`}
@@ -67,6 +70,13 @@ export default function CrisisResources({ lang, compact = false, showEmergencyLi
           </Link>
         )}
       </div>
+      {country && !hasLocal && (
+        <p className="text-[12.5px] mt-2" style={{ color: 'var(--text-muted)' }}>
+          {isAr
+            ? 'إذا لم يكن بلدك مدرجاً، فاتصل برقم الطوارئ المحلي أو استخدم رابط خطوط المساعدة أعلاه.'
+            : 'If your country is not listed, call your local emergency number or use the helpline finder above.'}
+        </p>
+      )}
     </div>
   )
 }

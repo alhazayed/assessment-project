@@ -38,6 +38,9 @@ export async function POST(request: Request) {
 
     const db = createAdminClient()
     let claimed = 0
+    // Returned so the client can open the claimed result instead of leaving
+    // the person on the dashboard wondering where it went.
+    const results: { submission_id: string; definition_id: string }[] = []
 
     for (const id of submissionIds) {
       // Only claim orphan guest rows (patient_id IS NULL) — never reassign owned data
@@ -46,11 +49,12 @@ export async function POST(request: Request) {
         .update({ patient_id: user.id })
         .eq('id', id)
         .is('patient_id', null)
-        .select('id')
+        .select('id, definition_id')
         .maybeSingle()
 
       if (!error && data) {
         claimed += 1
+        results.push({ submission_id: data.id, definition_id: data.definition_id })
         await db.from('audit_log').insert({
           actor_id: user.id,
           action: 'guest_submission_claimed',
@@ -61,7 +65,7 @@ export async function POST(request: Request) {
       }
     }
 
-    return NextResponse.json({ claimed })
+    return NextResponse.json({ claimed, results })
   } catch (err) {
     console.error('claim-guest-results error:', err instanceof Error ? err.message : 'unknown')
     return NextResponse.json({ error: 'Server error' }, { status: 500 })

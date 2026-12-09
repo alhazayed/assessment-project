@@ -1,7 +1,8 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { COUNTRIES } from '@/lib/countries'
 import TurnstileWidget from '@/components/TurnstileWidget'
@@ -14,6 +15,8 @@ import type { AssessmentDefinition, AssessmentItem } from '@/lib/types'
 import { addGuestClaimToken } from '@/lib/guest-claim-storage'
 import { ChevronLeft, ChevronRight, Loader2, ShieldCheck, ArrowRight } from 'lucide-react'
 import CrisisHelpLink from '@/components/crisis-help-link'
+import DataTrustNote from '@/components/data-trust-note'
+import SafetyInterrupt from '@/components/safety-interrupt'
 import { TranslationNotice } from '@/components/screening-disclaimer'
 import { isEnglishOnlyValidated } from '@/lib/scale-scoring'
 
@@ -73,6 +76,11 @@ export default function GuestAssessment({ definitionId, lang }: { definitionId: 
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [result, setResult] = useState<ResultShape | null>(null)
+  // Same soft interrupt signed-in users get (assessment-content.tsx) when a
+  // safety item such as PHQ-9 Q9 is endorsed mid-test.
+  const [safetyInterrupt, setSafetyInterrupt] = useState(false)
+  const dismissedSafetyItems = useRef<Set<string>>(new Set())
+  const router = useRouter()
 
   useEffect(() => {
     let cancelled = false
@@ -113,6 +121,11 @@ export default function GuestAssessment({ definitionId, lang }: { definitionId: 
   function selectOption(opt: { value: number; label_en: string; label_ar: string }) {
     if (!currentItem) return
     setAnswers(prev => ({ ...prev, [currentItem.id]: { value: opt.value, label_en: opt.label_en, label_ar: opt.label_ar } }))
+    if (currentItem.is_safety_item && opt.value > 0 && !dismissedSafetyItems.current.has(currentItem.id)) {
+      // Stay on this question while the support dialog is open.
+      setSafetyInterrupt(true)
+      return
+    }
     // Auto-advance to the next unanswered question for a smooth flow.
     setTimeout(() => setIndex(i => Math.min(i + 1, total - 1)), 150)
   }
@@ -227,6 +240,8 @@ export default function GuestAssessment({ definitionId, lang }: { definitionId: 
             submittedAt={new Date().toISOString()}
             patientNames={{ en: '', ar: null }}
             showNavLinks={false}
+            guest
+            country={country}
           />
         </div>
       </div>
@@ -307,6 +322,22 @@ export default function GuestAssessment({ definitionId, lang }: { definitionId: 
   return (
     <div className="min-h-screen" style={{ backgroundColor: 'var(--page-bg)' }}>
       {Header}
+      {safetyInterrupt && currentItem && (
+        <SafetyInterrupt
+          lang={lang}
+          onContinue={() => {
+            dismissedSafetyItems.current.add(currentItem.id)
+            setSafetyInterrupt(false)
+            setIndex(i => Math.min(i + 1, total - 1))
+          }}
+          onPause={() => {
+            // Answers stay in localStorage (storageKey), so "Save & exit" is true.
+            dismissedSafetyItems.current.add(currentItem.id)
+            setSafetyInterrupt(false)
+            router.push('/emergency')
+          }}
+        />
+      )}
       <div className="max-w-2xl mx-auto px-4 sm:px-6 py-8">
         <div className="mb-6">
           <p className="text-[12px] font-semibold uppercase tracking-wide mb-1" style={{ color: 'var(--vw-blue)' }}>{defName}</p>
@@ -359,6 +390,7 @@ export default function GuestAssessment({ definitionId, lang }: { definitionId: 
             </button>
           )}
         </div>
+        <DataTrustNote lang={lang} guest className="mt-6" />
         {!allAnswered && index === total - 1 && (
           <p className="text-[12.5px] text-center mt-3" style={{ color: 'var(--text-muted)' }}>
             {tr('Please answer all questions to continue.', 'يرجى الإجابة على جميع الأسئلة للمتابعة.')}

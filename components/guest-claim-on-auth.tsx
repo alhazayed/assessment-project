@@ -42,6 +42,14 @@ export default function GuestClaimOnAuth() {
       const data = await res.json()
       clearGuestClaimTokens()
       setPending([])
+      // One result (the usual case right after a guest test): open it, so the
+      // person lands back on what they just took rather than on the dashboard.
+      const claimedResults: { submission_id: string; definition_id: string }[] = Array.isArray(data.results) ? data.results : []
+      if (claimedResults.length === 1) {
+        const r = claimedResults[0]
+        router.push(`/assessments/${r.definition_id}/results/${r.submission_id}`)
+        return
+      }
       if (data.claimed > 0) {
         setMessage(
           isAr

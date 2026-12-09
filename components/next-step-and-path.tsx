@@ -16,14 +16,18 @@ interface Props {
   lang: Lang
   currentCode: string
   relatedAssessments: Related[]
+  /** Logged-out /take flow: link to the no-login test and skip account-only links. */
+  guest?: boolean
 }
 
 /**
- * Single primary next-step CTA + optional theme path upsell.
+ * Single primary next-step CTA + optional theme path (signed-in only).
  * Replaces the noisy equal-weight related-assessments grid as the main action.
  */
-export default function NextStepAndPath({ lang, currentCode, relatedAssessments }: Props) {
+export default function NextStepAndPath({ lang, currentCode, relatedAssessments, guest = false }: Props) {
   const isAr = lang === 'ar'
+  // /assessments/* needs a login; /take/* is the same test without one.
+  const testHref = (id: string) => (guest ? `/take/${id}` : `/assessments/${id}`)
   const path = pathForAssessmentCode(currentCode) ?? SELF_KNOWLEDGE_PATHS[0]
   const primary = relatedAssessments[0]
   const nextInPath = relatedAssessments.find(r => path.codes.includes(r.code) && r.code !== currentCode) ?? primary
@@ -43,13 +47,14 @@ export default function NextStepAndPath({ lang, currentCode, relatedAssessments 
               ? 'متابعة قصيرة لتعميق فهمك لنفسك في نفس الموضوع.'
               : 'A short follow-up to deepen self-understanding on the same theme.'}
           </p>
-          <Link href={`/assessments/${nextInPath.id}`} className="btn-primary inline-flex items-center gap-2">
+          <Link href={testHref(nextInPath.id)} className="btn-primary inline-flex items-center gap-2">
             {isAr ? 'ابدأ الآن' : 'Start now'}
             <ArrowRight className="w-4 h-4" />
           </Link>
         </div>
       )}
 
+      {!guest && (
       <div className="card p-5">
         <div className="flex items-start gap-3">
           <div className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0" style={{ backgroundColor: '#EAF2F9' }}>
@@ -63,9 +68,6 @@ export default function NextStepAndPath({ lang, currentCode, relatedAssessments 
               {isAr ? path.descAr : path.descEn}
             </p>
             <div className="flex flex-wrap gap-2">
-              <Link href="/my-packages" className="btn-secondary text-[12.5px]">
-                {isAr ? 'استكشف الملفات الشخصية' : 'Explore Profiles'}
-              </Link>
               <Link href="/paths/personality" className="btn-secondary text-[12.5px]">
                 {isAr ? 'أساس الشخصية' : 'Personality path'}
               </Link>
@@ -76,6 +78,7 @@ export default function NextStepAndPath({ lang, currentCode, relatedAssessments 
           </div>
         </div>
       </div>
+      )}
 
       {relatedAssessments.length > 1 && (
         <div className="card p-5">
@@ -86,7 +89,7 @@ export default function NextStepAndPath({ lang, currentCode, relatedAssessments 
             {relatedAssessments.slice(1, 4).map(ra => (
               <Link
                 key={ra.id}
-                href={`/assessments/${ra.id}`}
+                href={testHref(ra.id)}
                 className="px-3 py-1.5 rounded-lg text-[12.5px] font-medium"
                 style={{ backgroundColor: 'var(--surface-alt)', color: 'var(--text-secondary)' }}
               >

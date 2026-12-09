@@ -18,6 +18,7 @@ import { bandToSeverity, isConcerningBand, severityBadgeClass } from '@/lib/seve
 import ScreeningDisclaimer from '@/components/screening-disclaimer'
 import SelfMapLink from '@/components/self-map-link'
 import NextStepAndPath from '@/components/next-step-and-path'
+import DataTrustNote from '@/components/data-trust-note'
 import { deriveStrengths } from '@/lib/self-knowledge'
 import { computeSubscaleScores, displayTotal, formatSubscaleValue, getScaleScoring, type SubscaleScore } from '@/lib/scale-scoring'
 
@@ -53,6 +54,10 @@ export interface AssessmentResultProps {
   /** Localized "reviewed by" line, set once a clinician has confirmed the review. */
   reviewedBy?: string | null
   showNavLinks?: boolean
+  /** No-login /take flow: links that need an account are hidden or point to /take. */
+  guest?: boolean
+  /** Country code (lib/countries.ts) so crisis lines lead with the person's own country. */
+  country?: string | null
 }
 
 export default function AssessmentResultView({
@@ -67,6 +72,8 @@ export default function AssessmentResultView({
   submissionId,
   reviewedBy,
   showNavLinks = true,
+  guest = false,
+  country = null,
 }: AssessmentResultProps) {
   const supabase = useMemo(() => createClient(), [])
   const [relatedAssessments, setRelatedAssessments] = useState<RelatedAssessment[]>([])
@@ -173,11 +180,11 @@ export default function AssessmentResultView({
 
         {highRisk && (
           <div className="mt-4 text-start">
-            <CrisisResources lang={lang} />
+            <CrisisResources lang={lang} country={country} />
           </div>
         )}
 
-        {patientNames.en ? (
+        {guest ? null : patientNames.en ? (
           <div className="mt-4 flex justify-center">
             <AssessmentPdfDownloadButton
               lang={lang as 'en' | 'ar'}
@@ -209,6 +216,8 @@ export default function AssessmentResultView({
       <AttemptCompareCard definitionId={definition.id} lang={lang} />
 
       <ScreeningDisclaimer lang={lang} code={definition.code} />
+
+      <DataTrustNote lang={lang} guest={guest} />
 
       {strengths.length > 0 && (
         <div className="card p-6">
@@ -242,7 +251,7 @@ export default function AssessmentResultView({
           ))}
         </div>
         <div className="mt-4 flex flex-wrap gap-3 items-center">
-          <SelfMapLink lang={lang} compact />
+          {!guest && <SelfMapLink lang={lang} compact />}
           {submissionId && (
             <Link
               href={`/journal?from=${submissionId}`}
@@ -354,6 +363,7 @@ export default function AssessmentResultView({
           lang={lang}
           currentCode={definition.code}
           relatedAssessments={relatedAssessments}
+          guest={guest}
         />
       )}
 
