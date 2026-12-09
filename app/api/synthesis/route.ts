@@ -4,10 +4,7 @@ import { checkRateLimit } from '@/lib/rate-limit'
 import { checkAiBudget } from '@/lib/security/aiBudgetGuard'
 import { callGemini } from '@/lib/gemini'
 import { scrubPHI } from '@/lib/security/anonymizePHI'
-import { createAdminClient } from '@/lib/supabase/admin'
-import { isPackagesEnabled } from '@/lib/feature-flags'
 import { parseScaleSummary } from '@/lib/synthesis'
-import { loadSaleCandidates, pickPackage } from '@/lib/billing/suggest-package'
 
 export async function POST(_request: Request) {
   try {
@@ -128,18 +125,7 @@ Rules:
       return NextResponse.json({ error: 'Failed to parse AI response' }, { status: 500 })
     }
 
-    // The combined reading lives in the paid package that best matches what
-    // this person has already taken (only while packages are on sale).
-    let suggestedPackage = null
-    if (await isPackagesEnabled()) {
-      try {
-        suggestedPackage = pickPackage(await loadSaleCandidates(createAdminClient()), latestPerScale.map(r => r.code))
-      } catch (err) {
-        console.error('synthesis: package suggestion failed:', err instanceof Error ? err.message : err)
-      }
-    }
-
-    return NextResponse.json({ synthesis, scaleCount: latestPerScale.length, suggestedPackage })
+    return NextResponse.json({ synthesis, scaleCount: latestPerScale.length })
   } catch (err) {
     console.error('synthesis error:', err)
     return NextResponse.json({ error: 'Server error' }, { status: 500 })

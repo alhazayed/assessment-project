@@ -90,11 +90,11 @@ export const ASSESSMENT_CONTENT: Record<string, AssessmentContent> = {
         ],
       },
       'Severe': {
-        explanation: 'A severe PHQ-9 score (20–27) indicates a severe depressive episode. This range is associated with high rates of psychomotor disturbance, suicidal ideation, and significant functional collapse. This is a medical emergency level of concern.',
+        explanation: 'A PHQ-9 score of 20–27 is in the severe range. It means you reported many symptoms of depression on most days over the last two weeks. This is a screening result, not a diagnosis, but it is a strong reason to speak to a doctor or mental health professional soon. If you are having thoughts of ending your life, please contact a crisis line or emergency services now.',
         whatThisMeans: [
-          'A severe Major Depressive Episode is strongly indicated',
-          'Significant risk of suicidal ideation must be assessed by a clinician immediately',
-          'This score warrants urgent mental health intervention',
+          'Your answers match the pattern often seen in severe depression; only a professional can diagnose it',
+          'If you have had thoughts of harming yourself, tell a professional or someone you trust as soon as you can',
+          'Depression at this level responds well to support and treatment, so reaching out is worth it',
         ],
         recommendations: [
           'Seek immediate mental health care — contact a crisis line or emergency services if in danger',
@@ -523,7 +523,7 @@ export const ASSESSMENT_CONTENT: Record<string, AssessmentContent> = {
         ],
       },
       'Severe level': {
-        explanation: 'A DAST-10 score of 9–10 indicates a severe level of drug-related problems, meeting criteria for severe Substance Use Disorder. This is a medical emergency level of concern requiring immediate professional intervention.',
+        explanation: 'A DAST-10 score of 9–10 is in the severe range for drug-related problems. This is a screening result, not a diagnosis, but it is a strong reason to speak to a doctor or addiction specialist soon. If you feel physically unwell or unsafe, contact emergency services now.',
         whatThisMeans: [
           'Drug use is severely impacting all areas of life',
           'High risk of medical complications from use or withdrawal',

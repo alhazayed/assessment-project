@@ -28,7 +28,7 @@ export default async function PrivacyPage() {
   const sections = isRtl ? [
     {
       title: '١. معلومات المسؤول عن البيانات',
-      body: 'يتم التحكم في بياناتك الشخصية من قِبل V Welfare ("نحن"، "الشركة"). نحن منصة رقمية للتقييمات النفسية والصحة العقلية. البريد الإلكتروني: info@vwelfare.com. نتعاون مع معالجات بيانات موثوقة: Supabase (استضافة قواعد البيانات والتخزين)، Vercel (استضافة التطبيق والحوسبة)، Google Gemini (معالجة الملاحظات الإكلينيكية المدعومة بالذكاء الاصطناعي).',
+      body: 'يتم التحكم في بياناتك الشخصية من قِبل V Welfare ("نحن"، "الشركة"). نحن منصة رقمية للتقييمات النفسية والصحة العقلية. البريد الإلكتروني: info@vwelfare.com. نتعاون مع معالجات بيانات موثوقة: Supabase (استضافة قواعد البيانات والتخزين)، Vercel (استضافة التطبيق والحوسبة)، Google Gemini (الملخص الذكي للنتائج والمساعد «وافي» وملاحظات المختصين، بعد حذف الاسم وبيانات التواصل). إجابات الفحص بدون تسجيل لا تُرسل إلى أي خدمة ذكاء اصطناعي.',
     },
     {
       title: '٢. البيانات التي نجمعها ولماذا',
@@ -36,7 +36,7 @@ export default async function PrivacyPage() {
     },
     {
       title: '٣. مشاركة البيانات',
-      body: 'لا نبيع أو نشارك بياناتك مع أطراف ثالثة للتسويق. البيانات قد تُشارك فقط مع: (أ) المختص النفسي المُعيَّن إذا وافقت؛ (ب) معالجات البيانات الموثوقة (Supabase، Vercel)؛ (ج) السلطات القانونية إذا اقتضت ضرورة قانونية أو سلامة؛ (د) في حالة عملية بيع الشركة، قد تنتقل بياناتك مع الأصول مع حقوقك محفوظة.',
+      body: 'لا نبيع أو نشارك بياناتك مع أطراف ثالثة للتسويق. البيانات قد تُشارك فقط مع: (أ) المختص النفسي المُعيَّن إذا وافقت؛ (ب) معالجات البيانات الموثوقة (Supabase، Vercel، Google Gemini)؛ (ج) السلطات القانونية إذا اقتضت ضرورة قانونية أو سلامة؛ (د) في حالة عملية بيع الشركة، قد تنتقل بياناتك مع الأصول مع حقوقك محفوظة.',
     },
     {
       title: '٤. مدة احتفاظنا ببياناتك',
@@ -73,7 +73,7 @@ export default async function PrivacyPage() {
   ] : [
     {
       title: '1. Data Controller & Processors',
-      body: 'V Welfare is the data controller ("we", "us"). Email: info@vwelfare.com. We use trusted data processors: Supabase (database and storage), Vercel (application hosting), Google Gemini (AI-assisted clinical note processing).',
+      body: 'V Welfare is the data controller ("we", "us"). Email: info@vwelfare.com. We use trusted data processors: Supabase (database and storage), Vercel (application hosting), Google Gemini (the AI result summary, the Wafi assistant and clinician notes, with names and contact details removed first). Answers to the no-login screening tests are not sent to any AI service.',
     },
     {
       title: '2. Data We Collect & Why',
@@ -81,7 +81,7 @@ export default async function PrivacyPage() {
     },
     {
       title: '3. Data Sharing',
-      body: 'We do not sell or share data for marketing. Data is shared only with: (a) your assigned clinician if you consent; (b) trusted data processors (Supabase, Vercel); (c) legal authorities if legally required or for safety; (d) in a corporate sale, data transfers with protections maintained.',
+      body: 'We do not sell or share data for marketing. Data is shared only with: (a) your assigned clinician if you consent; (b) trusted data processors (Supabase, Vercel, Google Gemini); (c) legal authorities if legally required or for safety; (d) in a corporate sale, data transfers with protections maintained.',
     },
     {
       title: '4. Data Retention',

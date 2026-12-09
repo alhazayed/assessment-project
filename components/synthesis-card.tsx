@@ -2,18 +2,15 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
-import { Sparkles, ChevronDown, ChevronUp, ArrowRight, RefreshCw, Layers, AlertTriangle } from 'lucide-react'
+import { Sparkles, ChevronDown, ChevronUp, RefreshCw, AlertTriangle } from 'lucide-react'
 import type { ScaleSummary } from '@/lib/synthesis'
-import type { SuggestedPackage } from '@/lib/billing/suggest-package'
 import { trackEvent } from '@/lib/analytics'
 
 /**
- * Free AI summary: each result explained on its own. The combined reading of
- * several scales is the paid package report, which this card points to.
+ * Free AI summary: each result explained on its own.
  */
 export default function SynthesisCard({ isAr }: { isAr: boolean }) {
   const [synthesis, setSynthesis] = useState<ScaleSummary | null>(null)
-  const [suggested, setSuggested] = useState<SuggestedPackage | null>(null)
   const [scaleCount, setScaleCount] = useState(0)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -30,10 +27,9 @@ export default function SynthesisCard({ isAr }: { isAr: boolean }) {
         return
       }
       setSynthesis(data.synthesis)
-      setSuggested(data.suggestedPackage ?? null)
       setScaleCount(data.scaleCount)
       setExpanded(true)
-      trackEvent('synthesis_viewed', { scales: data.scaleCount ?? 0, package_offered: !!data.suggestedPackage })
+      trackEvent('synthesis_viewed', { scales: data.scaleCount ?? 0 })
     } catch {
       setError(isAr ? 'حدث خطأ. حاول مجدداً.' : 'Something went wrong. Please try again.')
     } finally {
@@ -46,10 +42,6 @@ export default function SynthesisCard({ isAr }: { isAr: boolean }) {
     : synthesis?.overall_tone === 'cautionary'
     ? { bg: '#FFFBEB', border: '#FDE68A', icon: '#D97706', label: isAr ? 'تنبيه' : 'Cautionary' }
     : { bg: '#F0FDF4', border: '#BBF7D0', icon: '#16A34A', label: isAr ? 'إيجابي' : 'Positive' }
-
-  const priceLabel = suggested
-    ? new Intl.NumberFormat(isAr ? 'ar-SA' : 'en-US', { style: 'currency', currency: 'USD' }).format(suggested.priceUSD)
-    : ''
 
   return (
     <div className="card p-6">
@@ -153,34 +145,6 @@ export default function SynthesisCard({ isAr }: { isAr: boolean }) {
               </li>
             ))}
           </ul>
-
-          {/* The combined reading is the paid package report */}
-          {suggested && (
-            <div className="p-4 rounded-xl" style={{ backgroundColor: '#EEF5FB', border: '1px solid #D4E6F4' }}>
-              <div className="flex items-start gap-3">
-                <Layers className="w-5 h-5 mt-0.5 flex-shrink-0" style={{ color: '#1D6296' }} />
-                <div className="min-w-0">
-                  <p className="text-sm font-semibold text-gray-800">
-                    {isAr ? 'هل تريد معرفة ما تعنيه نتائجك معاً؟' : 'Want to know what your results mean together?'}
-                  </p>
-                  <p className="text-sm text-gray-600 mt-1">
-                    {isAr
-                      ? `تقرير باقة «${suggested.nameAr}» يقرأ مقاييسها معاً بقواعد مبنية على الأبحاث. أكملت ${suggested.matched} من ${suggested.total} منها. ${priceLabel}، دفعة واحدة.`
-                      : `The ${suggested.nameEn} report reads its scales together using research-based rules. You have done ${suggested.matched} of its ${suggested.total}. ${priceLabel}, one-time.`}
-                  </p>
-                  <Link
-                    href={`/packages/${suggested.id}`}
-                    onClick={() => trackEvent('synthesis_package_click', { package: suggested.id, matched: suggested.matched, total: suggested.total })}
-                    className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold"
-                    style={{ color: '#1D6296' }}
-                  >
-                    {isAr ? 'اطّلع على الباقة' : 'See the package'}
-                    <ArrowRight className="w-4 h-4 rtl:rotate-180" />
-                  </Link>
-                </div>
-              </div>
-            </div>
-          )}
 
           {/* Non-diagnostic disclaimer */}
           <div className="pt-1 pb-1 px-3 py-2 rounded-lg bg-gray-50 border border-gray-100">

@@ -153,9 +153,6 @@ export default function PersonalityBaselinePathPage() {
             <Link href="/insights#self-map" className="btn-secondary">
               {isAr ? 'خريطتي الذاتية' : 'My Self Map'}
             </Link>
-            <Link href="/my-packages" className="btn-primary">
-              {isAr ? 'كل الملفات الشخصية' : 'All Profiles'}
-            </Link>
           </div>
         </div>
       )}
