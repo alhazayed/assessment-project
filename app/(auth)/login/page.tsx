@@ -6,6 +6,7 @@ import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
 import { Eye, EyeOff, Mail, Lock, ArrowRight } from 'lucide-react'
 import { useLang } from '@/lib/use-lang'
+import { useTurnstile } from '@/lib/use-turnstile'
 import { t } from '@/lib/i18n'
 
 function safeRedirectUrl(raw: string | null): string {
@@ -48,39 +49,9 @@ function LoginForm() {
   // or its script never loaded). We then stop hard-gating login on the CAPTCHA
   // so a third-party widget outage can't lock every user out. Login is still
   // protected server-side by the rate limiter.
-  const [captchaUnavailable, setCaptchaUnavailable] = useState(false)
+  const turnstile = useTurnstile(turnstileRef, { language: isRtl ? 'ar' : 'en' })
+  const captchaUnavailable = turnstile.status === 'unavailable'
 
-  useEffect(() => {
-    const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY
-    if (typeof window === 'undefined' || !siteKey || !turnstileRef.current) return
-
-    let cancelled = false
-    const render = (): boolean => {
-      if (cancelled || !turnstileRef.current || !window.turnstile) return false
-      try {
-        window.turnstile.render(turnstileRef.current, {
-          sitekey: siteKey,
-          theme: document.documentElement.classList.contains('dark') ? 'dark' : 'light',
-          callback: () => setCaptchaUnavailable(false),
-          'error-callback': () => setCaptchaUnavailable(true),
-          'timeout-callback': () => setCaptchaUnavailable(true),
-        } as any)
-        return true
-      } catch {
-        return false
-      }
-    }
-
-    // api.js is async/defer, so it may not be ready at mount — poll briefly,
-    // and if it never loads, mark the CAPTCHA unavailable rather than blocking.
-    if (render()) return () => { cancelled = true }
-    const started = Date.now()
-    const iv = setInterval(() => {
-      if (cancelled || render()) { clearInterval(iv); return }
-      if (Date.now() - started > 8000) { clearInterval(iv); setCaptchaUnavailable(true) }
-    }, 300)
-    return () => { cancelled = true; clearInterval(iv) }
-  }, [])
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
@@ -108,16 +79,10 @@ function LoginForm() {
       // getResponse() throws ("Could not find widget") when the Turnstile
       // script has loaded but no widget is mounted (e.g. no site key
       // configured); treat that as simply "no token" instead of failing login.
-      let turnstileToken: string | undefined
-      try {
-        turnstileToken = window.turnstile?.getResponse()
-      } catch {
-        turnstileToken = undefined
-      }
-      if (process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY && !turnstileToken && !captchaUnavailable) {
+      const turnstileToken = turnstile.getToken()
+      if (turnstile.enabled && !turnstileToken && !captchaUnavailable) {
         setError(isRtl ? 'يرجى التحقق من أنك لست روبوتاً' : 'Please complete the CAPTCHA verification')
         setLoading(false)
-        window.turnstile?.reset()
         return
       }
 
@@ -132,7 +97,7 @@ function LoginForm() {
           const data = await captchaRes.json()
           setError(isRtl ? 'فشل التحقق من CAPTCHA' : 'CAPTCHA verification failed')
           setLoading(false)
-          window.turnstile?.reset()
+          turnstile.reset()
           return
         }
       }
@@ -162,7 +127,7 @@ function LoginForm() {
                 : 'Invalid email or password.')
         )
         setLoading(false)
-        if (turnstileToken) window.turnstile?.reset()
+        if (turnstileToken) turnstile.reset()
       } else {
         router.push(next)
         router.refresh()
@@ -171,7 +136,7 @@ function LoginForm() {
       console.error('Login error:', err)
       setError(isRtl ? 'حدث خطأ أثناء تسجيل الدخول' : 'An error occurred during login')
       setLoading(false)
-      try { if (window.turnstile?.getResponse()) window.turnstile?.reset() } catch {}
+      turnstile.reset()
     }
   }
 
@@ -249,8 +214,8 @@ function LoginForm() {
         </div>
 
         {/* Turnstile CAPTCHA */}
-        {process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY && (
-          <div className="flex justify-center my-4 cf-turnstile" ref={turnstileRef} data-theme={typeof window !== 'undefined' && document.documentElement.classList.contains('dark') ? 'dark' : 'light'} />
+        {turnstile.enabled && (
+          <div className="flex justify-center my-4 min-h-[65px]" ref={turnstileRef} />
         )}
         {captchaUnavailable && (
           <p className="text-center text-xs text-gray-400 -mt-2 mb-2">
