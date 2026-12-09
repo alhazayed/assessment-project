@@ -8,6 +8,7 @@ import { SpeedInsights } from '@vercel/speed-insights/next'
 import { QueryClientProviderWrapper } from '@/components/providers/query-client-provider'
 import * as Sentry from '@sentry/nextjs'
 import NativeBootstrap from '@/components/native/NativeBootstrap'
+import { TURNSTILE_SCRIPT_SRC } from '@/lib/turnstile-config'
 
 const inter = Inter({
   subsets: ['latin'],
@@ -48,7 +49,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       {/* Anti-flash: apply saved dark preference before first paint */}
       <head>
         <script nonce={nonce} dangerouslySetInnerHTML={{ __html: `(function(){try{var t=localStorage.getItem('vw-theme');var d=window.matchMedia('(prefers-color-scheme:dark)').matches;if(t==='dark'||(t===null&&d)){document.documentElement.classList.add('dark')}}catch(e){}})()` }} />
-        <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+        {/* render=explicit: widgets are rendered only by lib/use-turnstile.ts. Without
+            it api.js also auto-renders any .cf-turnstile element and the two fight,
+            leaving the CAPTCHA spinning forever. */}
+        <script nonce={nonce} src={TURNSTILE_SCRIPT_SRC} async defer></script>
       </head>
       <body suppressHydrationWarning>
         <QueryClientProviderWrapper>
