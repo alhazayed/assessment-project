@@ -94,7 +94,8 @@ export async function GET(request: Request) {
     })
 
     const submissions: WorkbookSubmission[] = raw
-      .filter(s => !severity || severity === 'high_risk' || (s.severity_band ?? '').toLowerCase().includes(severity.toLowerCase()))
+      // Exact band match, so "severe" does not also pick up "Moderately severe".
+      .filter(s => !severity || severity === 'high_risk' || (s.severity_band ?? '').toLowerCase() === severity.toLowerCase())
       .map(s => {
         // A signed-in person's profile opt-in governs all their results; a
         // guest's opt-in is stored on the submission itself.

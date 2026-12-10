@@ -18,27 +18,38 @@ ALTER TABLE public.patient_profiles
 ALTER TABLE public.assessment_submissions
   ADD COLUMN IF NOT EXISTS research_consent_at timestamptz;
 
--- Guards who may change the profile consent and writes an audit row for every
--- change, so the trail does not depend on the browser.
+-- Guards who may change the profile consent (BEFORE) and writes one audit row
+-- for every real change (AFTER, so an upsert that fires both the INSERT and the
+-- UPDATE path still logs once). The trail does not depend on the browser.
 CREATE OR REPLACE FUNCTION public.guard_research_consent()
+RETURNS trigger
+LANGUAGE plpgsql
+SET search_path = public
+AS $$
+BEGIN
+  IF (TG_OP = 'INSERT' AND NEW.research_consent_at IS NOT NULL)
+     OR (TG_OP = 'UPDATE' AND (NEW.research_consent_at IS DISTINCT FROM OLD.research_consent_at
+         OR NEW.research_consent_version IS DISTINCT FROM OLD.research_consent_version)) THEN
+    IF auth.uid() IS NOT NULL AND auth.uid() <> NEW.id THEN
+      RAISE EXCEPTION 'Only the user can change their research consent'
+        USING ERRCODE = '42501';
+    END IF;
+  END IF;
+  RETURN NEW;
+END;
+$$;
+
+CREATE OR REPLACE FUNCTION public.audit_research_consent()
 RETURNS trigger
 LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path = public
 AS $$
-DECLARE
-  changed boolean := CASE TG_OP
-    WHEN 'INSERT' THEN NEW.research_consent_at IS NOT NULL
-    ELSE NEW.research_consent_at IS DISTINCT FROM OLD.research_consent_at
-      OR NEW.research_consent_version IS DISTINCT FROM OLD.research_consent_version
-  END;
 BEGIN
-  IF NOT changed THEN
-    RETURN NEW;
-  END IF;
-  IF auth.uid() IS NOT NULL AND auth.uid() <> NEW.id THEN
-    RAISE EXCEPTION 'Only the user can change their research consent'
-      USING ERRCODE = '42501';
+  IF (TG_OP = 'INSERT' AND NEW.research_consent_at IS NULL)
+     OR (TG_OP = 'UPDATE' AND NEW.research_consent_at IS NOT DISTINCT FROM OLD.research_consent_at
+         AND NEW.research_consent_version IS NOT DISTINCT FROM OLD.research_consent_version) THEN
+    RETURN NULL;
   END IF;
   INSERT INTO public.audit_log (actor_id, action, target_type, target_id, details)
   VALUES (
@@ -46,18 +57,24 @@ BEGIN
     CASE WHEN NEW.research_consent_at IS NULL THEN 'research_consent_withdrawn' ELSE 'research_consent_given' END,
     'patient_profile',
     NEW.id,
-    jsonb_build_object('version', NEW.research_consent_version)
+    jsonb_build_object('version', NEW.research_consent_version, 'by', CASE WHEN auth.uid() IS NULL THEN 'server' ELSE 'user' END)
   );
-  RETURN NEW;
+  RETURN NULL;
 END;
 $$;
 
 REVOKE EXECUTE ON FUNCTION public.guard_research_consent() FROM PUBLIC, anon, authenticated;
+REVOKE EXECUTE ON FUNCTION public.audit_research_consent() FROM PUBLIC, anon, authenticated;
 
 DROP TRIGGER IF EXISTS guard_research_consent ON public.patient_profiles;
 CREATE TRIGGER guard_research_consent
   BEFORE INSERT OR UPDATE OF research_consent_at, research_consent_version ON public.patient_profiles
   FOR EACH ROW EXECUTE FUNCTION public.guard_research_consent();
+
+DROP TRIGGER IF EXISTS audit_research_consent ON public.patient_profiles;
+CREATE TRIGGER audit_research_consent
+  AFTER INSERT OR UPDATE OF research_consent_at, research_consent_version ON public.patient_profiles
+  FOR EACH ROW EXECUTE FUNCTION public.audit_research_consent();
 
 -- The submission column is guest-only and written by the service role, so a
 -- signed-in client can never set or change it.

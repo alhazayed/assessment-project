@@ -95,6 +95,9 @@ SELECT pg_temp.u('p'), (SELECT id FROM public.assessment_definitions LIMIT 1), 5
 -- ── checks ────────────────────────────────────────────────
 SELECT pg_temp.expect('patient opts in on own profile', pg_temp.u('p'), 'aal1',
   format($q$UPDATE public.patient_profiles SET research_consent_at = now(), research_consent_version = '1.0' WHERE id = %L$q$, pg_temp.u('p')), 'allowed');
+SELECT pg_temp.expect('patient re-opts in with an upsert (as the profile page does)', pg_temp.u('p'), 'aal1',
+  format($q$INSERT INTO public.patient_profiles (id, research_consent_at, research_consent_version) VALUES (%L, now() + interval '1 second', '1.0')
+            ON CONFLICT (id) DO UPDATE SET research_consent_at = EXCLUDED.research_consent_at, research_consent_version = EXCLUDED.research_consent_version$q$, pg_temp.u('p')), 'allowed');
 SELECT pg_temp.expect('patient withdraws on own profile', pg_temp.u('p'), 'aal1',
   format($q$UPDATE public.patient_profiles SET research_consent_at = NULL WHERE id = %L$q$, pg_temp.u('p')), 'allowed');
 SELECT pg_temp.expect('patient cannot opt in another patient', pg_temp.u('p'), 'aal1',
@@ -114,13 +117,13 @@ UPDATE public.patient_profiles SET research_consent_at = now() WHERE id = pg_tem
 UPDATE public.assessment_submissions SET research_consent_at = now() WHERE patient_id = pg_temp.u('p');
 DO $$ BEGIN RAISE NOTICE 'ok   server can set consent columns'; END $$;
 
--- Every change is audited by the trigger: p opted in and withdrew, p2 opted in.
+-- Every change is audited exactly once: p opted in, re-opted in by upsert and withdrew; p2 opted in.
 DO $$
 DECLARE n int;
 BEGIN
   SELECT count(*) INTO n FROM public.audit_log
   WHERE target_id IN (pg_temp.u('p'), pg_temp.u('p2')) AND action LIKE 'research_consent_%';
-  IF n <> 3 THEN RAISE EXCEPTION 'FAIL audit rows: expected 3, got %', n; END IF;
+  IF n <> 4 THEN RAISE EXCEPTION 'FAIL audit rows: expected 4, got %', n; END IF;
   RAISE NOTICE 'ok   consent changes audited (% rows)', n;
 END $$;
 

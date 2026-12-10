@@ -134,7 +134,7 @@ export default function ItemAnalyticsClient({ definitions, lang }: { definitions
               className="inline-flex items-center gap-1.5 text-[13px] font-medium px-3 py-1.5 rounded-lg border border-gray-200 hover:bg-gray-50"
               style={{ color: 'var(--vw-blue)' }}
             >
-              <Download className="w-4 h-4" /> {isAr ? 'تنزيل الإجابات (CSV)' : 'Download answers (CSV)'}
+              <Download className="w-4 h-4" /> {isAr ? 'تنزيل إجابات من وافقوا على البحث (CSV)' : 'Download answers of research opt-ins (CSV)'}
             </a>
           </div>
 

@@ -105,7 +105,7 @@ export function buildResearchWorkbook(input: WorkbookInput): Uint8Array {
     ['IDs', 'Record IDs (R…) and person IDs (P…) only link rows inside this file. A new export numbers them again.'],
     ['Dates', 'Shown as month only. Names, emails and account IDs are never included.'],
     ['Answers', input.includeAnswers
-      ? 'Per-question sheets list only results whose owner opted in to research use. People who did not opt in appear in Summary and All results as totals only.'
+      ? 'Per-question sheets list only results whose owner opted in to research use. People who did not opt in appear in Summary and All results with their scores, but without per-question answers.'
       : 'Per-question answers are only included for superadmins.'],
     ['Small groups', 'Groups of fewer than 5 people can identify someone. Do not publish them.'],
     ['Sample', 'People chose to take these tests online. They are not a random sample of any population.'],
