@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { requireAdmin, adminRouteError } from '@/lib/admin-auth'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { checkRateLimit } from '@/lib/rate-limit'
+import { bandToSeverity } from '@/lib/severity'
 import { buildContentDisposition, getMimeTypeForFormat } from '@/lib/security/file-export'
 import { fetchAll, fetchAllByIds } from '@/lib/admin/fetch-all'
 import { writeAdminAudit } from '@/lib/admin/audit'
@@ -94,8 +95,9 @@ export async function GET(request: Request) {
     })
 
     const submissions: WorkbookSubmission[] = raw
-      // Exact band match, so "severe" does not also pick up "Moderately severe".
-      .filter(s => !severity || severity === 'high_risk' || (s.severity_band ?? '').toLowerCase() === severity.toLowerCase())
+      // Same level mapping as the severity badges, so "severe" matches
+      // "Severe depression" and "Moderately severe" like the badge colours do.
+      .filter(s => !severity || severity === 'high_risk' || bandToSeverity(s.severity_band) === severity.toLowerCase())
       .map(s => {
         // A signed-in person's profile opt-in governs all their results; a
         // guest's opt-in is stored on the submission itself.
