@@ -10,6 +10,7 @@ import { t } from '@/lib/i18n'
 import { localizeSeverity } from '@/lib/severity-labels'
 import { COUNTRIES } from '@/lib/countries'
 import { clearLocalAssessmentData } from '@/lib/guest-claim-storage'
+import { RESEARCH_CONSENT_COPY as RC, RESEARCH_CONSENT_VERSION } from '@/lib/research-consent'
 
 type MaritalStatus = 'single' | 'married' | 'divorced' | 'widowed'
 type EducationalStatus = 'none' | 'primary' | 'secondary' | 'diploma' | 'bachelor' | 'master' | 'phd' | 'other'
@@ -98,6 +99,9 @@ export default function ProfilePage() {
   // Consent
   const [consentGivenAt, setConsentGivenAt] = useState<string | null>(null)
   const [givingConsent, setGivingConsent] = useState(false)
+  const [researchConsentAt, setResearchConsentAt] = useState<string | null>(null)
+  const [savingResearch, setSavingResearch] = useState(false)
+  const [researchError, setResearchError] = useState('')
 
   const load = useCallback(async () => {
     const { data: { user } } = await supabase.auth.getUser()
@@ -154,6 +158,7 @@ export default function ProfilePage() {
         setShareMoodNotes(pat.share_mood_notes ?? false)
         setShareJournalDefault(pat.share_journal_default ?? false)
         setConsentGivenAt(pat.consent_given_at)
+        setResearchConsentAt(pat.research_consent_at ?? null)
 
         // Back-fill demographics from patient_profiles if profiles columns are empty
         if (!profDob && pat.date_of_birth) setDob(pat.date_of_birth)
@@ -261,6 +266,26 @@ export default function ProfilePage() {
       target_type: 'patient_profile',
       target_id: user.id,
     }).then(() => {})
+  }
+
+  async function handleResearchConsent(optIn: boolean) {
+    setSavingResearch(true)
+    setResearchError('')
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) { setSavingResearch(false); return }
+    const now = new Date().toISOString()
+    const { error } = await supabase.from('patient_profiles').upsert({
+      id: user.id,
+      research_consent_at: optIn ? now : null,
+      research_consent_version: optIn ? RESEARCH_CONSENT_VERSION : null,
+    })
+    setSavingResearch(false)
+    if (error) {
+      setResearchError(isAr ? 'تعذّر حفظ اختيارك. حاول مرة أخرى.' : 'Could not save your choice. Please try again.')
+      return
+    }
+    // The database writes the audit row for this change (guard_research_consent).
+    setResearchConsentAt(optIn ? now : null)
   }
 
   async function handleExportData() {
@@ -627,6 +652,36 @@ export default function ProfilePage() {
               </button>
             </div>
           )}
+        </div>
+      )}
+
+      {/* Research consent — optional, patient only */}
+      {profile?.role === 'patient' && (
+        <div id="research-consent" className="card p-6 mt-6 scroll-mt-24">
+          <div className="flex items-center gap-2 mb-4">
+            <Shield className="w-4 h-4" style={{ color: '#1D6296' }} />
+            <h2 className="text-[14.5px] font-bold" style={{ color: 'var(--text-primary)' }}>{RC.title[isAr ? 'ar' : 'en']}</h2>
+          </div>
+          <div className="space-y-4">
+            <p className="text-[13.5px] leading-relaxed" style={{ color: 'var(--text-secondary)' }}>{RC.body[isAr ? 'ar' : 'en']}</p>
+            {researchConsentAt && (
+              <div className="alert-success flex items-center gap-2 text-[13.5px]" style={{ color: '#1B8A5A' }}>
+                <CheckCircle2 className="w-4 h-4 flex-shrink-0" />
+                {RC.givenOn[isAr ? 'ar' : 'en']}{' '}
+                {new Date(researchConsentAt).toLocaleDateString(isAr ? 'ar-SA' : 'en-GB', { year: 'numeric', month: 'long', day: 'numeric' })}
+              </div>
+            )}
+            <p className="text-[12.5px]" style={{ color: 'var(--text-muted)' }}>{RC.withdrawNote[isAr ? 'ar' : 'en']}</p>
+            {researchError && <p role="alert" className="text-[13px]" style={{ color: '#C0392B' }}>{researchError}</p>}
+            <button
+              type="button"
+              onClick={() => handleResearchConsent(!researchConsentAt)}
+              disabled={savingResearch}
+              className={`${researchConsentAt ? 'btn-ghost' : 'btn-accent'} gap-2 disabled:opacity-40`}
+            >
+              {savingResearch ? '...' : researchConsentAt ? RC.withdraw[isAr ? 'ar' : 'en'] : RC.optIn[isAr ? 'ar' : 'en']}
+            </button>
+          </div>
         </div>
       )}
 

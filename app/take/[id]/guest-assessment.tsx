@@ -19,6 +19,7 @@ import DataTrustNote from '@/components/data-trust-note'
 import SafetyInterrupt from '@/components/safety-interrupt'
 import { TranslationNotice } from '@/components/screening-disclaimer'
 import { isEnglishOnlyValidated } from '@/lib/scale-scoring'
+import { RESEARCH_CONSENT_COPY as RC } from '@/lib/research-consent'
 
 type Answer = { value: number; label_en: string; label_ar: string }
 type ResultShape = {
@@ -71,6 +72,7 @@ export default function GuestAssessment({ definitionId, lang }: { definitionId: 
   const [dob, setDob] = useState('')
   const [marital, setMarital] = useState('')
   const [education, setEducation] = useState('')
+  const [researchOptIn, setResearchOptIn] = useState(false)
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null)
 
   const [submitting, setSubmitting] = useState(false)
@@ -153,6 +155,7 @@ export default function GuestAssessment({ definitionId, lang }: { definitionId: 
             ...(marital ? { marital } : {}),
             ...(education ? { education } : {}),
           },
+          research_consent: researchOptIn,
           ...(turnstileToken ? { turnstile_token: turnstileToken } : {}),
         }),
       })
@@ -293,6 +296,19 @@ export default function GuestAssessment({ definitionId, lang }: { definitionId: 
                 {EDUCATIONS.map(ed => <option key={ed} value={ed}>{LABELS.education[ed][isAr ? 1 : 0]}</option>)}
               </select></div>
             </div>
+
+            <label className="flex items-start gap-2.5 text-[13px] leading-relaxed cursor-pointer" style={{ color: 'var(--text-secondary)' }}>
+              <input
+                type="checkbox"
+                className="mt-1 h-4 w-4 flex-shrink-0"
+                checked={researchOptIn}
+                onChange={e => setResearchOptIn(e.target.checked)}
+              />
+              <span>
+                <span className="font-semibold" style={{ color: 'var(--text-primary)' }}>{tr(RC.title.en, RC.title.ar)}.</span>{' '}
+                {tr(RC.body.en, RC.body.ar)} {tr(RC.guestNote.en, RC.guestNote.ar)}
+              </span>
+            </label>
 
             <div className="flex justify-center"><TurnstileWidget onToken={setTurnstileToken} onError={() => setTurnstileToken(null)} onExpire={() => setTurnstileToken(null)} language={isAr ? 'ar' : 'en'} /></div>
 

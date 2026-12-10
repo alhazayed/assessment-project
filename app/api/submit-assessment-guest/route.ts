@@ -69,6 +69,7 @@ interface SubmitBody {
   definition_id: string
   responses: Array<{ item_id: string; value: number }>
   demographics: GuestDemographics
+  research_consent?: boolean
 }
 
 // Allowed demographic enum values
@@ -293,6 +294,8 @@ export async function POST(request: Request) {
         guest_marital:   marital,
         guest_education: education,
         guest_country:   country,
+        // Opt-in only: anything but a literal true is treated as no.
+        research_consent_at: body.research_consent === true ? new Date().toISOString() : null,
       })
       .select('id')
       .single()
