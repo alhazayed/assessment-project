@@ -1,10 +1,13 @@
 'use client'
 
 import { useEffect, useState, useCallback, useMemo } from 'react'
-import { BarChart3, Download, AlertTriangle, Filter, TrendingUp, Hash, Sigma, Trash2, Loader2 } from 'lucide-react'
+import { BarChart3, Download, AlertTriangle, Filter, TrendingUp, Hash, Sigma, Trash2, Loader2, FileSpreadsheet } from 'lucide-react'
 import { useLang } from '@/lib/use-lang'
 import { t } from '@/lib/i18n'
 import { severityBadgeClass } from '@/lib/severity'
+import { COUNTRIES } from '@/lib/countries'
+
+const AGE_GROUPS = ['Under 18', '18–24', '25–34', '35–44', '45–54', '55+']
 
 type Submission = {
   id: string; patient_name: string; assessment_name: string; code: string
@@ -50,6 +53,10 @@ export default function AdminResultsPage() {
   const [deletingId, setDeletingId] = useState<string | null>(null)
   const [msg, setMsg] = useState('')
   const [msgError, setMsgError] = useState(false)
+  // Extra filters that only narrow the Excel workbook.
+  const [xGender, setXGender] = useState('')
+  const [xAgeGroup, setXAgeGroup] = useState('')
+  const [xCountry, setXCountry] = useState('')
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -118,6 +125,37 @@ export default function AdminResultsPage() {
     a.click()
     URL.revokeObjectURL(url)
     setExporting(null)
+  }
+
+  async function exportWorkbook() {
+    setExporting('xlsx')
+    setMsg('')
+    try {
+      const params = new URLSearchParams()
+      if (assessment) params.set('assessment', assessment)
+      if (severity) params.set('severity', severity)
+      if (from) params.set('from', from)
+      if (to) params.set('to', to)
+      if (xGender) params.set('gender', xGender)
+      if (xAgeGroup) params.set('ageGroup', xAgeGroup)
+      if (xCountry) params.set('country', xCountry)
+      const res = await fetch(`/api/admin/export/workbook?${params}`)
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}))
+        setMsgError(true)
+        setMsg(data.error || (lang === 'ar' ? 'تعذّر إنشاء ملف Excel' : 'Could not create the Excel file'))
+        return
+      }
+      const blob = await res.blob()
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = `vwelfare-research-${new Date().toISOString().split('T')[0]}.xlsx`
+      a.click()
+      URL.revokeObjectURL(url)
+    } finally {
+      setExporting(null)
+    }
   }
 
   const highRiskCount = results.filter(r => r.high_risk_flag).length
@@ -213,6 +251,37 @@ export default function AdminResultsPage() {
             {t('admin.results.clear', lang)}
           </button>
         )}
+      </div>
+
+      {/* Excel workbook */}
+      <div className="card p-4 mb-4 flex flex-wrap gap-3 items-center">
+        <FileSpreadsheet className="w-4 h-4 flex-shrink-0" style={{ color: 'var(--text-muted)' }} />
+        <span className="text-[12.5px] font-semibold" style={{ color: 'var(--text-secondary)' }}>
+          {lang === 'ar' ? 'ملف Excel مفصّل (يستخدم الفلاتر أعلاه أيضاً):' : 'Detailed Excel file (also uses the filters above):'}
+        </span>
+        <select aria-label={lang === 'ar' ? 'الجنس' : 'Gender'} className="input text-sm w-32" value={xGender} onChange={e => setXGender(e.target.value)}>
+          <option value="">{lang === 'ar' ? 'كل الأجناس' : 'All genders'}</option>
+          <option value="male">{lang === 'ar' ? 'ذكر' : 'Male'}</option>
+          <option value="female">{lang === 'ar' ? 'أنثى' : 'Female'}</option>
+        </select>
+        <select aria-label={lang === 'ar' ? 'الفئة العمرية' : 'Age group'} className="input text-sm w-36" value={xAgeGroup} onChange={e => setXAgeGroup(e.target.value)}>
+          <option value="">{lang === 'ar' ? 'كل الأعمار' : 'All ages'}</option>
+          {AGE_GROUPS.map(g => <option key={g} value={g}>{g === 'Under 18' && lang === 'ar' ? 'أقل من 18' : g}</option>)}
+        </select>
+        <select aria-label={lang === 'ar' ? 'الدولة' : 'Country'} className="input text-sm w-44" value={xCountry} onChange={e => setXCountry(e.target.value)}>
+          <option value="">{lang === 'ar' ? 'كل الدول' : 'All countries'}</option>
+          {COUNTRIES.map(c => <option key={c.value} value={c.value}>{lang === 'ar' ? c.ar : c.en}</option>)}
+        </select>
+        <button onClick={exportWorkbook} disabled={!!exporting}
+          className="btn-accent flex items-center gap-1.5 disabled:opacity-40 text-sm ms-auto">
+          {exporting === 'xlsx' ? <Loader2 className="w-4 h-4 animate-spin" /> : <FileSpreadsheet className="w-4 h-4" />}
+          {exporting === 'xlsx' ? t('admin.results.exporting', lang) : (lang === 'ar' ? 'تصدير Excel' : 'Export Excel')}
+        </button>
+        <p className="w-full text-[11.5px]" style={{ color: 'var(--text-muted)' }}>
+          {lang === 'ar'
+            ? 'بدون أسماء أو بريد إلكتروني أو تواريخ دقيقة. إجابات كل سؤال تظهر فقط لمن وافق على استخدام بياناته في الأبحاث، ولمدير النظام الأعلى فقط.'
+            : 'No names, emails or exact dates. Answers to each question appear only for people who opted in to research use, and only for superadmins.'}
+        </p>
       </div>
 
       {/* Stats summary bar */}

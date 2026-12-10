@@ -28,6 +28,8 @@ export interface PatientProfile {
   emergency_contact_phone: string | null
   emergency_contact_relation: 'family' | 'friend' | 'colleague' | 'other' | null
   consent_given_at: string | null
+  research_consent_at?: string | null
+  research_consent_version?: string | null
   platform_joined_at: string
   share_mood_notes: boolean
   share_journal_default: boolean
