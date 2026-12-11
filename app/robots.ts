@@ -31,6 +31,7 @@ const PUBLIC_ALLOW = [
   '/learn',
   '/learn/',
   '/faq',
+  '/about',
   '/login',
   '/register',
   '/privacy',

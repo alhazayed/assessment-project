@@ -34,6 +34,7 @@ export default async function PublicMarketingShell({
             <Link href="/learn" className="hover:opacity-80">{isRtl ? 'مكتبة التعلم' : 'Learn'}</Link>
             <Link href="/faq" className="hover:opacity-80">{isRtl ? 'الأسئلة الشائعة' : 'FAQ'}</Link>
             <Link href="/clinicians" className="hover:opacity-80">{isRtl ? 'للأطباء' : 'Clinicians'}</Link>
+            <Link href="/about" className="hover:opacity-80">{isRtl ? 'من نحن' : 'About'}</Link>
             <Link href="/contact" className="hover:opacity-80">{isRtl ? 'تواصل' : 'Contact'}</Link>
           </nav>
           <div className="flex items-center gap-2 flex-shrink-0">
@@ -61,6 +62,7 @@ export default async function PublicMarketingShell({
             <CrisisHelpLink lang={lang} variant="inline" onDark />
             <Link href="/learn" className="hover:text-white transition-colors">{isRtl ? 'مكتبة التعلم' : 'Learn'}</Link>
             <Link href="/faq" className="hover:text-white transition-colors">{isRtl ? 'الأسئلة الشائعة' : 'FAQ'}</Link>
+            <Link href="/about" className="hover:text-white transition-colors">{isRtl ? 'من نحن' : 'About'}</Link>
             <Link href="/privacy" className="hover:text-white transition-colors">{isRtl ? 'الخصوصية' : 'Privacy'}</Link>
             <Link href="/terms" className="hover:text-white transition-colors">{isRtl ? 'الشروط' : 'Terms'}</Link>
             <Link href="/clinicians" className="hover:text-white transition-colors">{isRtl ? 'للأطباء' : 'Clinicians'}</Link>
