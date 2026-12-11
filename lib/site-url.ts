@@ -23,3 +23,20 @@ export const PUBLIC_MEDICAL_CONTENT_REVIEWER: {
   /** Optional public profile URL. */
   url?: string
 } | null = null
+
+/** Date the non-medical public pages (home, about, clinicians, contact…) last changed (ISO date). */
+export const PUBLIC_SITE_PAGES_UPDATED = '2026-12-11'
+
+/** The organisation that owns and runs V Welfare. Use these exact names everywhere. */
+export const OWNER_ORGANIZATION = {
+  nameEn: 'Vwelfare Mental Health Center',
+  nameAr: 'مركز الرفاه لخدمات الصحة النفسية',
+} as const
+
+/**
+ * Official public profiles of V Welfare / its owner (social accounts, Google
+ * Business Profile, directory listings). Emitted as schema.org `sameAs` so AI
+ * and search engines can tie the site to the same entity. Only add profiles
+ * the organisation actually controls; leave empty rather than guess.
+ */
+export const ORGANIZATION_SAME_AS: string[] = []

@@ -100,7 +100,7 @@ export default async function LearnDetailPage({ params }: Props) {
             <>
               {' · '}
               {isRtl
-                ? `تمت مراجعة النتيجة بواسطة ${PUBLIC_MEDICAL_CONTENT_REVIEWER.nameAr}، ${PUBLIC_MEDICAL_CONTENT_REVIEWER.titleAr}`
+                ? `راجع المحتوى سريريًا: ${PUBLIC_MEDICAL_CONTENT_REVIEWER.nameAr}، ${PUBLIC_MEDICAL_CONTENT_REVIEWER.titleAr}`
                 : `Clinically reviewed by ${PUBLIC_MEDICAL_CONTENT_REVIEWER.nameEn}, ${PUBLIC_MEDICAL_CONTENT_REVIEWER.titleEn}`}
             </>
           )}
