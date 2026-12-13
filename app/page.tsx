@@ -380,6 +380,7 @@ export default async function LandingPage() {
             <CrisisHelpLink lang={lang} variant="inline" onDark />
             <Link href="/learn" className="hover:text-white transition-colors">{t('footer.learn', lang)}</Link>
             <Link href="/faq" className="hover:text-white transition-colors">{t('footer.faq', lang)}</Link>
+            <Link href="/about" className="hover:text-white transition-colors">{t('footer.about', lang)}</Link>
             <Link href="/privacy" className="hover:text-white transition-colors">{t('footer.privacy', lang)}</Link>
             <Link href="/terms" className="hover:text-white transition-colors">{t('footer.terms', lang)}</Link>
             <Link href="/contact" className="hover:text-white transition-colors">{t('footer.contact', lang)}</Link>

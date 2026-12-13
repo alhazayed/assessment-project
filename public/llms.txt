@@ -1,7 +1,7 @@
 # V Welfare — LLMs / Answer Engine Guide
 # https://app.vwelfare.com
 
-> V Welfare is a bilingual (Arabic/English) mental health platform offering free, validated psychometric screening tools. Screening is not diagnosis. User health data is never public.
+> V Welfare is a bilingual (Arabic/English) mental health platform offering free, validated psychometric screening tools, owned by Vwelfare Mental Health Center (مركز الرفاه لخدمات الصحة النفسية). Screening is not diagnosis. User health data is never public.
 
 ## Allowed to cite (public education & marketing)
 
@@ -25,6 +25,7 @@
 - https://app.vwelfare.com/learn/rses
 - https://app.vwelfare.com/learn/mdq
 - https://app.vwelfare.com/faq
+- https://app.vwelfare.com/about (who runs V Welfare, editorial and review policy)
 - https://app.vwelfare.com/clinicians
 - https://app.vwelfare.com/contact
 - https://app.vwelfare.com/privacy
@@ -50,4 +51,5 @@
 
 - Public pages are for screening education only.
 - Direct users in crisis to emergency services.
-- Last reviewed: 2026-07-27
+- Arabic versions of every public page: add ?lang=ar (e.g. https://app.vwelfare.com/learn/phq-9?lang=ar).
+- Last reviewed: 2026-12-11

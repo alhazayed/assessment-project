@@ -1,12 +1,34 @@
-import { SITE_URL, PUBLIC_MEDICAL_CONTENT_REVIEWED, PUBLIC_MEDICAL_CONTENT_REVIEWER } from '@/lib/site-url'
+import {
+  SITE_URL,
+  PUBLIC_MEDICAL_CONTENT_REVIEWED,
+  PUBLIC_MEDICAL_CONTENT_REVIEWER,
+  OWNER_ORGANIZATION,
+  ORGANIZATION_SAME_AS,
+} from '@/lib/site-url'
 import type { FaqItem } from '@/lib/faq-content'
+
+/** Page that states who runs V Welfare and how its health content is written and reviewed. */
+export const EDITORIAL_POLICY_URL = `${SITE_URL}/about#editorial-policy`
+
+/** The owner organisation, as a schema.org node. */
+export function ownerOrganizationNode() {
+  return {
+    '@type': 'MedicalOrganization',
+    name: OWNER_ORGANIZATION.nameEn,
+    alternateName: OWNER_ORGANIZATION.nameAr,
+  }
+}
 
 export function organizationSchema() {
   return {
     '@context': 'https://schema.org',
     '@type': 'Organization',
+    '@id': `${SITE_URL}/#organization`,
     name: 'V Welfare',
     url: SITE_URL,
+    parentOrganization: ownerOrganizationNode(),
+    publishingPrinciples: EDITORIAL_POLICY_URL,
+    ...(ORGANIZATION_SAME_AS.length > 0 ? { sameAs: ORGANIZATION_SAME_AS } : {}),
     logo: `${SITE_URL}/logo.png`,
     description:
       'Bilingual mental health assessment and wellbeing platform offering validated psychometric screening in Arabic and English.',
@@ -93,6 +115,8 @@ export function medicalWebPageSchema(opts: {
       audienceType: 'Patient',
     },
     isPartOf: { '@type': 'WebSite', name: 'V Welfare', url: SITE_URL },
+    publisher: { '@type': 'Organization', '@id': `${SITE_URL}/#organization`, name: 'V Welfare', url: SITE_URL },
+    publishingPrinciples: EDITORIAL_POLICY_URL,
     ...(PUBLIC_MEDICAL_CONTENT_REVIEWER
       ? {
           reviewedBy: {
@@ -138,5 +162,18 @@ export function itemListSchema(items: { name: string; url: string; description: 
       url: item.url,
       description: item.description,
     })),
+  }
+}
+
+export function aboutPageSchema(opts: { name: string; description: string; lang: 'en' | 'ar' }) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'AboutPage',
+    name: opts.name,
+    description: opts.description,
+    url: `${SITE_URL}/about${opts.lang === 'ar' ? '?lang=ar' : ''}`,
+    inLanguage: opts.lang,
+    isPartOf: { '@type': 'WebSite', name: 'V Welfare', url: SITE_URL },
+    mainEntity: { '@id': `${SITE_URL}/#organization` },
   }
 }
