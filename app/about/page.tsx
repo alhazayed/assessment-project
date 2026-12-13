@@ -7,6 +7,7 @@ import {
   OWNER_ORGANIZATION,
   PUBLIC_MEDICAL_CONTENT_REVIEWED,
   PUBLIC_MEDICAL_CONTENT_REVIEWER,
+  reviewerLabel,
 } from '@/lib/site-url'
 
 const COPY = {
@@ -132,7 +133,7 @@ export default async function AboutPage() {
               <p>
                 <strong>المراجعة.</strong> تحمل كل صفحة تاريخ آخر مراجعة (آخر مراجعة عامة: {PUBLIC_MEDICAL_CONTENT_REVIEWED}).
                 {reviewer
-                  ? ` راجع المحتوى سريريًا: ${reviewer.nameAr}، ${reviewer.titleAr}.`
+                  ? ` راجع المحتوى سريريًا: ${reviewerLabel(reviewer, 'ar')}.`
                   : ' نعيد مراجعة المحتوى عند صدور أدلة جديدة أو عند تغيّر طريقة الاحتساب.'}
               </p>
               <p>
@@ -162,7 +163,7 @@ export default async function AboutPage() {
                 <strong>Review.</strong> Every page shows when it was last reviewed (latest site-wide review:{' '}
                 {PUBLIC_MEDICAL_CONTENT_REVIEWED}).
                 {reviewer
-                  ? ` Clinically reviewed by ${reviewer.nameEn}, ${reviewer.titleEn}.`
+                  ? ` Clinically reviewed by ${reviewerLabel(reviewer, 'en')}.`
                   : ' We review content again when new evidence appears or a scoring method changes.'}
               </p>
               <p>

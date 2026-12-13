@@ -12,7 +12,7 @@ import {
 } from '@/lib/public-learn'
 import { medicalWebPageSchema, breadcrumbSchema } from '@/lib/geo-schema'
 import { getLearnScoring, formatRange, scoringSummary } from '@/lib/learn-scoring'
-import { PUBLIC_MEDICAL_CONTENT_REVIEWED, PUBLIC_MEDICAL_CONTENT_REVIEWER } from '@/lib/site-url'
+import { PUBLIC_MEDICAL_CONTENT_REVIEWED, PUBLIC_MEDICAL_CONTENT_REVIEWER, reviewerLabel } from '@/lib/site-url'
 import { AlertTriangle, ChevronRight } from 'lucide-react'
 
 interface Props {
@@ -100,8 +100,8 @@ export default async function LearnDetailPage({ params }: Props) {
             <>
               {' · '}
               {isRtl
-                ? `راجع المحتوى سريريًا: ${PUBLIC_MEDICAL_CONTENT_REVIEWER.nameAr}، ${PUBLIC_MEDICAL_CONTENT_REVIEWER.titleAr}`
-                : `Clinically reviewed by ${PUBLIC_MEDICAL_CONTENT_REVIEWER.nameEn}, ${PUBLIC_MEDICAL_CONTENT_REVIEWER.titleEn}`}
+                ? `راجع المحتوى سريريًا: ${reviewerLabel(PUBLIC_MEDICAL_CONTENT_REVIEWER, 'ar')}`
+                : `Clinically reviewed by ${reviewerLabel(PUBLIC_MEDICAL_CONTENT_REVIEWER, 'en')}`}
             </>
           )}
         </p>

@@ -10,19 +10,36 @@ export function absoluteUrl(path: string): string {
 export const PUBLIC_MEDICAL_CONTENT_REVIEWED = '2026-07-27'
 
 /**
- * Clinician who reviewed the public medical/educational content. While null,
- * the "reviewed by" line and the schema.org `reviewedBy` field are omitted:
- * never fill this with a placeholder, it must name a real reviewer.
+ * Who reviews the public medical/educational content (Learn pages, FAQ).
+ * The user decided on 2026-12-13 that this is the Vwelfare Mental Health
+ * Center team rather than one named person. While null, the "reviewed by"
+ * line and the schema.org `reviewedBy` field are omitted: never fill this
+ * with a placeholder, it must name the real reviewer.
  */
 export const PUBLIC_MEDICAL_CONTENT_REVIEWER: {
+  kind: 'Organization' | 'Person'
   nameEn: string
   nameAr: string
-  /** Credentials, e.g. "Consultant Psychiatrist". */
-  titleEn: string
-  titleAr: string
+  /** Credentials for a person, e.g. "Consultant Psychiatrist". */
+  titleEn?: string
+  titleAr?: string
   /** Optional public profile URL. */
   url?: string
-} | null = null
+} | null = {
+  kind: 'Organization',
+  nameEn: 'the Vwelfare Mental Health Center team',
+  nameAr: 'فريق مركز الرفاه لخدمات الصحة النفسية',
+}
+
+/** "<name>, <title>" for a reviewer, or just the name when there is no title. */
+export function reviewerLabel(
+  r: { nameEn: string; nameAr: string; titleEn?: string; titleAr?: string },
+  lang: 'en' | 'ar',
+): string {
+  const name = lang === 'ar' ? r.nameAr : r.nameEn
+  const title = lang === 'ar' ? r.titleAr : r.titleEn
+  return title ? `${name}${lang === 'ar' ? '، ' : ', '}${title}` : name
+}
 
 /** Date the non-medical public pages (home, about, clinicians, contact…) last changed (ISO date). */
 export const PUBLIC_SITE_PAGES_UPDATED = '2026-12-11'
