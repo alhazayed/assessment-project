@@ -84,7 +84,7 @@ export async function GET(request: Request, props: { params: Promise<{ submissio
     const db = createAdminClient()
     const { data: sub } = await db
       .from('assessment_submissions')
-      .select('id, patient_id, total_score, severity_band, high_risk_flag, submitted_at, reviewer_name, reviewer_title, reviewed_at, assessment_definitions(name_en, code)')
+      .select('id, patient_id, total_score, severity_band, high_risk_flag, submitted_at, reviewer_name, reviewer_title, reviewed_at, review_source, review_note, assessment_definitions(name_en, code)')
       .eq('id', submissionId)
       .maybeSingle()
 
@@ -130,6 +130,9 @@ export async function GET(request: Request, props: { params: Promise<{ submissio
             <View style={styles.row}><Text style={styles.label}>Severity Band</Text><Text style={styles.value}>{sub.severity_band}</Text></View>
             {reviewedBy && (
               <View style={styles.row}><Text style={styles.label}>Clinical Review</Text><Text style={styles.value}>{reviewedBy}</Text></View>
+            )}
+            {reviewedBy && sub.review_note && (
+              <View style={styles.row}><Text style={styles.label}>Review</Text><Text style={styles.value}>{sub.review_note}</Text></View>
             )}
             <View style={[styles.badge, { backgroundColor: severityBg(sub.severity_band) }]}>
               <Text style={{ fontSize: 8, color: severityFg(sub.severity_band) }}>

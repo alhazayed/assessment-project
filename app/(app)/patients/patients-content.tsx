@@ -42,6 +42,8 @@ type Submission = {
   reviewer_name: string | null
   reviewer_title: string | null
   reviewed_at: string | null
+  review_source?: string | null
+  review_note?: string | null
   assessment_definitions: { name_en: string; name_ar: string; code: string } | null
 }
 
@@ -165,7 +167,7 @@ export default function PatientsContent() {
     setSubLoading(true)
     const { data } = await supabase
       .from('assessment_submissions')
-      .select('id, submitted_at, total_score, severity_band, high_risk_flag, reviewer_name, reviewer_title, reviewed_at, assessment_definitions(name_en, name_ar, code)')
+      .select('id, submitted_at, total_score, severity_band, high_risk_flag, reviewer_name, reviewer_title, reviewed_at, review_source, review_note, assessment_definitions(name_en, name_ar, code)')
       .eq('patient_id', p.id)
       .order('submitted_at', { ascending: false })
       .limit(20)
