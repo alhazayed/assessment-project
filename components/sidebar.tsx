@@ -44,9 +44,11 @@ interface SidebarProps {
   showPackages?: boolean
   /** True when rendered inside the Capacitor native app; admin nav is suppressed. */
   isMobileApp?: boolean
+  /** Member of the Vwelfare review team: shows the review queue. */
+  isTeamReviewer?: boolean
 }
 
-export default function Sidebar({ profile, lang, showPackages = false, isMobileApp = false }: SidebarProps) {
+export default function Sidebar({ profile, lang, showPackages = false, isMobileApp = false, isTeamReviewer = false }: SidebarProps) {
   const [isOpen, setIsOpen] = useState(false)
   const pathname = usePathname()
   const router = useRouter()
@@ -86,6 +88,9 @@ export default function Sidebar({ profile, lang, showPackages = false, isMobileA
     { href: '/messages',               label: t('nav.messages', lang),                                   icon: MessageSquare,   badge: undefined },
     { href: '/clinician/connect',      label: lang === 'ar' ? 'ربط المرضى' : 'Connect Patients',        icon: Link2,           badge: undefined },
     { href: '/clinician/verification', label: lang === 'ar' ? 'التحقق من الهوية' : 'Verification',      icon: ShieldCheck,     badge: undefined },
+    ...(isTeamReviewer
+      ? [{ href: '/clinician/reviews', label: lang === 'ar' ? 'طلبات المراجعة' : 'Review requests', icon: ClipboardList, badge: undefined }]
+      : []),
     { href: '/profile',                label: t('nav.profile', lang),                                    icon: User,            badge: undefined },
   ]
 

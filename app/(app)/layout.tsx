@@ -23,6 +23,10 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     supabase.from('feature_flags').select('is_enabled').eq('flag_key', 'show_packages').single(),
   ])
   const profile = data as Profile | null
+  // Members of the Vwelfare review team get the review queue in their nav.
+  const isTeamReviewer = profile?.role === 'clinician'
+    ? Boolean((await supabase.rpc('is_vwelfare_reviewer', { p_uid: user.id })).data)
+    : false
   const showPackages = flagRow?.is_enabled ?? false
   const isMobileApp = isMobileAppUserAgent((await headers()).get('user-agent'))
 
@@ -47,7 +51,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       >
         {lang === 'ar' ? 'تخطي إلى المحتوى الرئيسي' : 'Skip to main content'}
       </a>
-      <Sidebar profile={profile} lang={lang} showPackages={showPackages} isMobileApp={isMobileApp} />
+      <Sidebar profile={profile} lang={lang} showPackages={showPackages} isMobileApp={isMobileApp} isTeamReviewer={isTeamReviewer} />
       <main
         id="main-content"
         className="flex-1 min-w-0 overflow-auto pt-[calc(var(--topbar-h)_+_env(safe-area-inset-top))] lg:pt-0 lg:ms-[248px]"

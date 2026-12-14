@@ -14,6 +14,7 @@ export const EDITORIAL_POLICY_URL = `${SITE_URL}/about#editorial-policy`
 export function ownerOrganizationNode() {
   return {
     '@type': 'MedicalOrganization',
+    '@id': `${SITE_URL}/#owner`,
     name: OWNER_ORGANIZATION.nameEn,
     alternateName: OWNER_ORGANIZATION.nameAr,
   }
@@ -119,12 +120,16 @@ export function medicalWebPageSchema(opts: {
     publishingPrinciples: EDITORIAL_POLICY_URL,
     ...(PUBLIC_MEDICAL_CONTENT_REVIEWER
       ? {
-          reviewedBy: {
-            '@type': 'Person',
-            name: lang === 'ar' ? PUBLIC_MEDICAL_CONTENT_REVIEWER.nameAr : PUBLIC_MEDICAL_CONTENT_REVIEWER.nameEn,
-            jobTitle: lang === 'ar' ? PUBLIC_MEDICAL_CONTENT_REVIEWER.titleAr : PUBLIC_MEDICAL_CONTENT_REVIEWER.titleEn,
-            ...(PUBLIC_MEDICAL_CONTENT_REVIEWER.url ? { url: PUBLIC_MEDICAL_CONTENT_REVIEWER.url } : {}),
-          },
+          reviewedBy: PUBLIC_MEDICAL_CONTENT_REVIEWER.kind === 'Organization'
+            ? ownerOrganizationNode()
+            : {
+                '@type': 'Person',
+                name: lang === 'ar' ? PUBLIC_MEDICAL_CONTENT_REVIEWER.nameAr : PUBLIC_MEDICAL_CONTENT_REVIEWER.nameEn,
+                ...(PUBLIC_MEDICAL_CONTENT_REVIEWER.titleEn
+                  ? { jobTitle: lang === 'ar' ? PUBLIC_MEDICAL_CONTENT_REVIEWER.titleAr : PUBLIC_MEDICAL_CONTENT_REVIEWER.titleEn }
+                  : {}),
+                ...(PUBLIC_MEDICAL_CONTENT_REVIEWER.url ? { url: PUBLIC_MEDICAL_CONTENT_REVIEWER.url } : {}),
+              },
         }
       : {}),
     ...(opts.citation

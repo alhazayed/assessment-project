@@ -3,7 +3,8 @@ import { redirect, notFound } from 'next/navigation'
 import { getLanguage } from '@/lib/get-language'
 import AssessmentResultView from '@/components/assessment-result-view'
 import type { AssessmentDefinition } from '@/lib/types'
-import { reviewedByLine } from '@/lib/clinical-review'
+import { reviewedByLine, reviewerSignature, isTeamReview } from '@/lib/clinical-review'
+import TeamReviewPanel from '@/components/team-review-panel'
 
 interface Props {
   params: Promise<{ id: string; submissionId: string }>
@@ -23,7 +24,7 @@ export default async function SubmissionResultPage(props: Props) {
     redirect(`/login?next=${encodeURIComponent(`/assessments/${id}/results/${submissionId}`)}`)
   }
 
-  const [{ data: submission }, { data: profile }] = await Promise.all([
+  const [{ data: submission }, { data: profile }, { data: openRequests }] = await Promise.all([
     supabase
       .from('assessment_submissions')
       .select('*, assessment_definitions(*)')
@@ -36,6 +37,12 @@ export default async function SubmissionResultPage(props: Props) {
       .select('full_name_en, full_name_ar')
       .eq('id', user.id)
       .single(),
+    // At most one open review request per user (unique index), so this is 0 or 1 rows.
+    supabase
+      .from('review_requests')
+      .select('id, submission_id')
+      .eq('patient_id', user.id)
+      .eq('status', 'pending'),
   ])
 
   if (!submission) notFound()
@@ -49,7 +56,13 @@ export default async function SubmissionResultPage(props: Props) {
   const matchedBand = bandContent?.find(b => b.severity_en === bandEn)
   const bandAr = matchedBand?.severity_ar ?? bandEn
 
+  const openRequest = openRequests?.[0] ?? null
+  const teamReview = submission.reviewed_at && isTeamReview(submission)
+    ? { note: submission.review_note ?? '', signature: reviewerSignature(lang, submission), reviewedAt: submission.reviewed_at }
+    : null
+
   return (
+    <>
     <AssessmentResultView
       lang={lang}
       definition={definition}
@@ -62,5 +75,16 @@ export default async function SubmissionResultPage(props: Props) {
       submissionId={submission.id}
       reviewedBy={reviewedByLine(lang, submission)}
     />
+    <div className="max-w-3xl mx-auto px-4 pb-10">
+      <TeamReviewPanel
+        lang={lang}
+        submissionId={submission.id}
+        teamReview={teamReview}
+        reviewedByOwnClinician={Boolean(submission.reviewed_at) && !teamReview}
+        openRequestId={openRequest && openRequest.submission_id === submission.id ? openRequest.id : null}
+        otherOpenRequest={openRequest !== null && openRequest.submission_id !== submission.id}
+      />
+    </div>
+    </>
   )
 }

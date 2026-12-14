@@ -120,7 +120,7 @@ export async function GET(request: Request) {
   const [profileRes, submissionsRes, moodRes] = await Promise.all([
     supabase.from('profiles').select('full_name_en, full_name_ar, date_of_birth, gender, country_of_residence, created_at').eq('id', patientId).single(),
     supabase.from('assessment_submissions')
-      .select('submitted_at, total_score, severity_band, high_risk_flag, reviewer_name, reviewer_title, reviewed_at, assessment_definitions(name_en, code)')
+      .select('submitted_at, total_score, severity_band, high_risk_flag, reviewer_name, reviewer_title, reviewed_at, review_source, review_note, assessment_definitions(name_en, code)')
       .eq('patient_id', patientId)
       .order('submitted_at', { ascending: false })
       .limit(20),

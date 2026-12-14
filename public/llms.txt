@@ -50,6 +50,7 @@
 ## Content policy
 
 - Public pages are for screening education only.
+- Learn and FAQ content is clinically reviewed by the Vwelfare Mental Health Center team; each page shows its last review date.
 - Direct users in crisis to emergency services.
 - Arabic versions of every public page: add ?lang=ar (e.g. https://app.vwelfare.com/learn/phq-9?lang=ar).
 - Last reviewed: 2026-12-11
