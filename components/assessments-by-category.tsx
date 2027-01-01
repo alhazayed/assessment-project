@@ -222,7 +222,7 @@ export default function AssessmentsByCategory({ assessments, lang, isLoggedIn = 
         >
           {isLoggedIn
             ? (isAr ? 'لوحة التقييمات' : 'Open assessments')
-            : `${t('assessments.section.sub.pre', lang)} ${assessments.length} ${t('assessments.section.sub.post', lang)}`}
+            : t('assessments.track.link', lang)}
           <ChevronRight className="w-3.5 h-3.5" />
         </Link>
       </div>
