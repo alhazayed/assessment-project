@@ -8,7 +8,7 @@ import type { AssessmentDefinition } from '@/lib/types'
 import {
   ClipboardList, Brain, BookOpen, MessageSquare,
   BarChart3, Heart, ChevronRight,
-  Sparkles, Clock, Lock, Globe, Shield, Star
+  Sparkles, Lock, Shield, Building2, Phone
 } from 'lucide-react'
 import AssessmentsByCategory from '@/components/assessments-by-category'
 import BrandLogo from '@/components/brand-logo'
@@ -26,13 +26,13 @@ import CrisisHelpLink from '@/components/crisis-help-link'
 export async function generateMetadata() {
   return localizedPublicMetadata({
     en: {
-      title: 'V Welfare — Mental Health Assessment Platform',
+      title: 'V Welfare: a free, private mental health check in Arabic and English',
       description:
-        'Compassionate, science-backed mental health assessments and wellbeing tools. Take validated psychometric assessments in Arabic and English.',
+        'Take the PHQ-9, GAD-7 and other published questionnaires free, with no account, and see what your score means. Run by Vwelfare Mental Health Center.',
     },
     ar: {
-      title: 'V Welfare — منصة تقييم الصحة النفسية',
-      description: 'تقييمات نفسية علمية معتمدة وأدوات للرفاهية بالعربية والإنجليزية. ابدأ مقاييس نفسية موثوقة مجاناً.',
+      title: 'V Welfare: فحص نفسي مجاني وخاص بالعربية والإنجليزية',
+      description: 'أجب عن PHQ-9 وGAD-7 وغيرها من الاستبيانات النفسية المعتمدة مجاناً وبدون حساب، واعرف ما تعنيه نتيجتك. يديرها مركز الرفاه لخدمات الصحة النفسية.',
     },
     path: '/',
   })
@@ -146,8 +146,11 @@ export default async function LandingPage() {
             <span style={{ color: '#1D6296' }}>{t('landing.hero2', lang)}</span>
           </h1>
 
-          <p className="text-base sm:text-xl leading-relaxed max-w-2xl mx-auto mb-10" style={{ color: 'var(--text-secondary)' }}>
+          <p className="text-base sm:text-xl leading-relaxed max-w-2xl mx-auto mb-3" style={{ color: 'var(--text-secondary)' }}>
             {t('landing.hero.sub', lang)}
+          </p>
+          <p className="text-[14px] font-semibold mb-10" style={{ color: 'var(--text-muted)' }}>
+            {t('landing.owner', lang)}
           </p>
 
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
@@ -155,18 +158,15 @@ export default async function LandingPage() {
               <ClipboardList className="w-5 h-5" />
               {t('landing.cta.assess', lang)}
             </a>
-            <Link href="/register" className="btn-ghost-lg gap-2">
+            <Link href="/sample-result" className="btn-ghost-lg gap-2">
               {t('landing.cta.register', lang)}
               <ChevronRight className="w-4 h-4" />
             </Link>
           </div>
 
-          {/* Social proof micro-strip */}
-          <div className="flex items-center justify-center gap-1.5 mt-8">
-            {[1,2,3,4,5].map(i => (
-              <Star key={i} className="w-4 h-4 fill-current" style={{ color: '#F3650A' }} />
-            ))}
-            <span className="text-[13px] ms-2" style={{ color: 'var(--text-muted)' }}>
+          {/* Count and screening note (no ratings: we have none to show) */}
+          <div className="flex items-center justify-center mt-8">
+            <span className="text-[13px]" style={{ color: 'var(--text-muted)' }}>
               {assessments.length}{t('landing.count.suffix', lang)}
             </span>
           </div>
@@ -195,10 +195,10 @@ export default async function LandingPage() {
         <div className="max-w-5xl mx-auto px-6 py-4">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
             {[
-              { icon: Shield, key: 'trust.validated' as const },
-              { icon: Lock, key: 'trust.private' as const },
-              { icon: Globe, key: 'trust.bilingual' as const },
-              { icon: Clock, key: 'trust.fast' as const },
+              { icon: Lock, key: 'trust.validated' as const },
+              { icon: Shield, key: 'trust.private' as const },
+              { icon: Building2, key: 'trust.bilingual' as const },
+              { icon: Phone, key: 'trust.fast' as const },
             ].map(({ icon: Icon, key }) => (
               <div key={key} className="flex items-center justify-center gap-2 text-[13px] font-medium" style={{ color: 'var(--text-secondary)' }}>
                 <Icon className="w-4 h-4 flex-shrink-0" style={{ color: '#1D6296' }} />
@@ -333,13 +333,16 @@ export default async function LandingPage() {
                   </div>
                 ))}
               </div>
+              <Link href="/about" className="inline-flex items-center gap-1 mt-6 text-[13.5px] font-semibold hover:opacity-80" style={{ color: '#1D6296' }}>
+                {t('about.link', lang)} <ChevronRight className="w-3.5 h-3.5 rtl:rotate-180" />
+              </Link>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {[
                 { value: `${assessments.length}`, key: 'about.stat1' as const },
-                { value: '24/7', key: 'about.stat2' as const },
+                { value: '0', key: 'about.stat2' as const },
                 { value: '2', key: 'about.stat3' as const },
-                { value: '100%', key: 'about.stat4' as const },
+                { value: '2022', key: 'about.stat4' as const },
               ].map(({ value, key }) => (
                 <div key={key} className="card p-6 text-center">
                   <div className="text-3xl font-extrabold mb-1" style={{ color: '#1D6296', letterSpacing: '-0.02em' }}>{value}</div>
@@ -357,13 +360,13 @@ export default async function LandingPage() {
           <h2 className="text-3xl font-extrabold text-white mb-3" style={{ letterSpacing: '-0.025em' }}>{t('cta.title', lang)}</h2>
           <p className="text-lg mb-8" style={{ color: '#7EB7DB' }}>{t('cta.sub', lang)}</p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
-            <a href="#assessments" className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-white font-semibold rounded-[11px] hover:bg-brand-50 transition-colors text-[14.5px]" style={{ color: '#1D6296' }}>
-              <ClipboardList className="w-4 h-4" />
+            <Link href="/learn" className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-white font-semibold rounded-[11px] hover:bg-brand-50 transition-colors text-[14.5px]" style={{ color: '#1D6296' }}>
+              <BookOpen className="w-4 h-4" />
               {t('cta.browse', lang)}
-            </a>
-            <Link href="/register" className="inline-flex items-center justify-center gap-2 px-6 py-3 font-semibold rounded-[11px] transition-colors text-[14.5px] text-white" style={{ background: '#F3650A', boxShadow: '0 12px 26px -10px rgba(243,101,10,0.50)' }}>
-              {t('cta.register', lang)}
             </Link>
+            <a href="#assessments" className="inline-flex items-center justify-center gap-2 px-6 py-3 font-semibold rounded-[11px] transition-colors text-[14.5px] text-white" style={{ background: '#F3650A', boxShadow: '0 12px 26px -10px rgba(243,101,10,0.50)' }}>
+              {t('cta.register', lang)}
+            </a>
           </div>
         </div>
       </section>

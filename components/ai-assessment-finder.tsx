@@ -45,7 +45,7 @@ const CHIPS = {
 const STRINGS = {
   en: {
     heading: 'Not sure which assessment to take?',
-    subheading: 'Describe how you\'ve been feeling, or pick a topic below — AI will recommend the most relevant assessments.',
+    subheading: 'Describe how you\'ve been feeling, or pick a topic below, and we\'ll point you to the questionnaires that fit. What you write isn\'t saved.',
     placeholder: 'Describe your symptoms in your own words… e.g. "I feel overwhelmed with worry all the time and can\'t stop thinking about everything that could go wrong. I\'ve also been sleeping badly and feel exhausted."',
     button: 'Find My Assessments',
     loading: 'Analyzing...',
@@ -60,7 +60,7 @@ const STRINGS = {
   },
   ar: {
     heading: 'لست متأكداً من أي تقييم تأخذ؟',
-    subheading: 'صف كيف تشعر أو اختر موضوعاً أدناه — وسيوصي الذكاء الاصطناعي بالتقييمات الأكثر صلة لك.',
+    subheading: 'صف كيف تشعر أو اختر موضوعاً أدناه، وسنرشدك إلى الاستبيانات الأنسب لك. ما تكتبه لا يُحفظ.',
     placeholder: 'صف أعراضك بكلماتك الخاصة… مثلاً: "أشعر بقلق مستمر لا أستطيع إيقافه، ونومي مضطرب وأشعر بالإرهاق طوال الوقت."',
     button: 'اعثر على تقييماتي',
     loading: 'جارٍ التحليل...',

@@ -11,12 +11,12 @@ import {
 
 const COPY = {
   en: {
-    title: 'About V Welfare and our editorial policy',
+    title: 'Who runs V Welfare, and how we check our content',
     description:
       'Who runs V Welfare, a free Arabic and English mental health screening platform, and how its health content is sourced, reviewed and corrected.',
   },
   ar: {
-    title: 'عن V Welfare وسياستنا التحريرية',
+    title: 'من يدير V Welfare، وكيف نراجع محتواها',
     description:
       'من يدير V Welfare، منصة الفحص النفسي المجانية بالعربية والإنجليزية، وكيف نكتب محتواها الصحي ونراجعه ونصححه.',
   },
@@ -103,12 +103,27 @@ export default async function AboutPage() {
           )}
         </Section>
 
+        <Section title={isRtl ? 'ما لا تفعله V Welfare' : 'What V Welfare does not do'}>
+          <p>
+            {isRtl
+              ? 'لا تُشخّص V Welfare، ولا تُغني عن الأخصائي النفسي أو الطبيب. وليست خدمة طوارئ: إذا كنت في خطر فاتصل برقم الطوارئ في بلدك أو '
+              : 'It does not diagnose. It does not replace a psychologist or doctor. It is not an emergency service: if you are in danger, call your local emergency number or '}
+            <Link href="/emergency" className="font-semibold" style={{ color: '#1D6296' }}>
+              {isRtl ? 'افتح صفحة الطوارئ' : 'open our emergency page'}
+            </Link>
+            {isRtl
+              ? '. ولا تبيع بياناتك، ولا تُظهر نتائجك لأحد إلا إذا شاركتها.'
+              : '. It does not sell your data, and it does not show your results to anyone unless you share them.'}
+          </p>
+        </Section>
+
         <Section title={isRtl ? 'من يقف وراء المنصة' : 'Who is behind it'}>
           <p>
             {isRtl
               ? `المنصة مملوكة لـ${OWNER_ORGANIZATION.nameAr} (${OWNER_ORGANIZATION.nameEn})، وهو المسؤول عن محتواها وعن حماية بيانات مستخدميها.`
               : `The platform is owned by ${OWNER_ORGANIZATION.nameEn} (${OWNER_ORGANIZATION.nameAr}), which is responsible for its content and for protecting its users' data.`}
           </p>
+          <p>{isRtl ? 'مقرّ المركز عمّان، الأردن، ويعمل منذ عام 2022.' : 'The centre is based in Amman, Jordan, and has been open since 2022.'}</p>
           <p>
             {isRtl ? 'للتواصل: ' : 'Contact: '}
             <a href="mailto:info@vwelfare.com" className="font-semibold" style={{ color: '#1D6296' }} dir="ltr">
